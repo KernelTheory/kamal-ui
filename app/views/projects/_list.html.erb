@@ -1,0 +1,5 @@
+<nav class="project-list">
+  <% projects.each do |project| %>
+    <%= link_to project.name, project_path(project), class: ("active" if project == active_project) %>
+  <% end %>
+</nav>

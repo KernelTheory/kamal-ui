@@ -1,0 +1,22 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <h1>kamal-ui</h1>
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
+
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <section class="content">
+    <% if @project %>
+      <%= render "projects/project", project: @project, prerequisites: nil, containers: [], command_runs: @command_runs %>
+    <% else %>
+      <div class="empty-state">
+        <h2>Add a Kamal project</h2>
+        <p>Choose a local Rails app directory that already has Kamal configured.</p>
+      </div>
+    <% end %>
+  </section>
+</main>

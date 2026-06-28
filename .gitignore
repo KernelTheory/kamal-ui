@@ -1,0 +1,61 @@
+# OS/editor noise
+.DS_Store
+**/.DS_Store
+*.swp
+*.swo
+
+# Rails secrets and credentials
+/config/master.key
+/config/credentials/*.key
+/config/credentials/*.yml.enc
+!/config/credentials.yml.enc
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and command output
+/log/*
+!/log/.keep
+
+# Runtime files
+/tmp/*
+!/tmp/.keep
+!/tmp/pids/
+!/tmp/pids/.keep
+!/tmp/storage/
+!/tmp/storage/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Local databases and uploads
+/storage/*
+!/storage/.keep
+*.sqlite3
+*.sqlite3-*
+
+# Rails generated assets and caches
+/public/assets
+/public/packs
+/public/packs-test
+/node_modules
+/.bundle
+/vendor/bundle
+/tmp/cache
+/tmp/rubocop_cache
+
+# Test artifacts
+/coverage
+/capybara-*.html
+/screenshots
+
+# Local deployment/runtime state
+/log/command_runs
+/storage/*.sqlite3
+/storage/*.sqlite3-*
+
+# Kamal/local deploy secrets
+/.kamal/secrets
+/.kamal/secrets.*
+/.kamal/hooks/

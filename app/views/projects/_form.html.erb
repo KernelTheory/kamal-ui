@@ -1,0 +1,21 @@
+<section class="panel">
+  <div class="panel-header">
+    <h2>Load Project</h2>
+  </div>
+
+  <div class="native-picker">
+    <span class="selected-path"><%= selected_path %></span>
+    <%= button_to "Choose app directory", directory_picker_path, method: :post, params: { project_id: active_project&.id }, class: "button secondary" %>
+  </div>
+
+  <%= form_with model: Project.new, url: projects_path, class: "stack" do |form| %>
+    <%= form.hidden_field :path, value: selected_path %>
+
+    <label>
+      Log rotation max MB
+      <%= form.number_field :log_max_size_mb, value: 10, min: 1, max: 1024, step: 1 %>
+    </label>
+
+    <%= form.submit "Load selected app" %>
+  <% end %>
+</section>

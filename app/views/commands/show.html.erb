@@ -1,0 +1,27 @@
+<section class="content">
+  <header class="page-header">
+    <div>
+      <h2><%= @command_run.action_name.titleize %> Log</h2>
+      <p><%= @project.name %> - <%= @command_run.status_label %></p>
+    </div>
+    <%= link_to "Back to project", project_path(@project), class: "button button-small" %>
+  </header>
+
+  <section class="panel">
+    <div class="activity-summary">
+      <div>
+        <strong><%= @command_run.action_name.titleize %></strong>
+        <span class="status-pill status-<%= @command_run.status_tone %>"><%= @command_run.status_label %></span>
+      </div>
+      <small><%= @command_run.browser_ip %> <%= @command_run.elapsed_seconds ? "#{@command_run.elapsed_seconds}s" : "" %></small>
+    </div>
+
+    <code><%= @command_run.generated_command %></code>
+
+    <% if @log_output.present? %>
+      <pre class="log-output log-output-full"><%= @log_output %></pre>
+    <% else %>
+      <p>No log output has been recorded for this activity yet.</p>
+    <% end %>
+  </section>
+</section>

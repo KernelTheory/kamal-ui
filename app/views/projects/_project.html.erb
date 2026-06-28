@@ -1,0 +1,95 @@
+<section class="content">
+  <% if notice.present? %>
+    <p class="flash notice"><%= notice %></p>
+  <% end %>
+  <% if alert.present? %>
+    <p class="flash alert"><%= alert %></p>
+  <% end %>
+
+  <header class="page-header">
+    <div>
+      <h2><%= project.name %></h2>
+      <p><%= project.path %></p>
+    </div>
+    <%= link_to "Health check remote containers", project_containers_path(project), class: "button button-small" %>
+  </header>
+
+  <div class="layout-grid">
+    <section class="panel">
+      <h3>Deploy Controls</h3>
+      <div class="deploy-actions">
+        <% CommandRun::ACTIONS.each do |action_name| %>
+          <% command = Kamal::CommandBuilder.new(project).build(action_name).join(" ") %>
+          <%= form_with url: project_commands_path(project), scope: :command, class: "command-form" do |form| %>
+            <%= form.hidden_field :action_name, value: action_name %>
+            <strong><%= action_name.titleize %></strong>
+            <code><%= command %></code>
+            <%= form.submit action_name.titleize, class: "button-small", onclick: "return confirm('Run #{j(command)}?')" %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <aside class="panel prerequisites">
+      <h3>Prerequisites</h3>
+      <% if prerequisites %>
+        <% prerequisites.checks.each do |check| %>
+          <p class="<%= check.ok ? "ok" : "bad" %>">
+            <strong><%= check.name %>:</strong> <%= check.message %>
+          </p>
+        <% end %>
+      <% else %>
+        <p>Load a project to check Kamal, Docker, and `.kamal/secrets`.</p>
+      <% end %>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <h3>Containers</h3>
+    <% if containers.any? %>
+      <table>
+        <thead>
+          <tr>
+            <th>Location</th>
+            <th>Container ID</th>
+            <th>Image</th>
+            <th>Command</th>
+            <th>Created</th>
+            <th>Status</th>
+            <th>Ports</th>
+            <th>Names</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% containers.each do |container| %>
+            <tr>
+              <td><span class="source-badge source-<%= container.location %>"><%= container.location_label %></span></td>
+              <td><%= container.container_id %></td>
+              <td><%= container.image %></td>
+              <td><%= container.command %></td>
+              <td><%= container.created %></td>
+              <td><%= container.status %></td>
+              <td><%= container.ports %></td>
+              <td><%= container.name %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p>No container data loaded. Run a remote container health check after deploy or whenever you need a fresh snapshot.</p>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <h3>Activity Feed</h3>
+    <%= turbo_stream_from project %>
+    <div class="activity-list">
+      <%= render partial: "commands/activity_item", collection: command_runs, as: :run %>
+    </div>
+    <% if @has_more_activity %>
+      <%= link_to "Load older activities",
+        project_path(project, activity_limit: @activity_limit + ProjectsController::ACTIVITY_PAGE_SIZE),
+        class: "button secondary button-small activity-more-link" %>
+    <% end %>
+  </section>
+</section>

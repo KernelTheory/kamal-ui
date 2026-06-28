@@ -1,0 +1,19 @@
+<article id="command_run_<%= run.id %>" class="activity-item activity-item-<%= run.status_tone %>">
+  <div class="activity-summary">
+    <div>
+      <strong><%= run.action_name.titleize %></strong>
+      <span class="status-pill status-<%= run.status_tone %>"><%= run.status_label %></span>
+    </div>
+    <small><%= run.browser_ip %> <%= run.elapsed_seconds ? "#{run.elapsed_seconds}s" : "" %></small>
+  </div>
+
+  <code><%= run.generated_command %></code>
+
+  <% if run.status == "running" %>
+    <%= button_to "Cancel", cancel_command_path(run), method: :post, class: "button secondary button-small" %>
+  <% end %>
+
+  <%= turbo_stream_from run %>
+  <pre id="command_output_<%= run.id %>" class="log-output log-output-preview"><%= command_log_preview(run) %></pre>
+  <%= link_to "Review full log", command_path(run), class: "button secondary button-small activity-log-link" %>
+</article>

@@ -1,0 +1,13 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <h1>kamal-ui</h1>
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
+
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <%= render "projects/project", project: @project, prerequisites: @prerequisites, containers: @containers, command_runs: @command_runs %>
+</main>
