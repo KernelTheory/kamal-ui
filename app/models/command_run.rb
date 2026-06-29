@@ -1,5 +1,6 @@
 class CommandRun < ApplicationRecord
-  ACTIONS = %w[deploy redeploy setup].freeze
+  PRIMARY_ACTIONS = %w[deploy redeploy setup].freeze
+  ACTIONS = (PRIMARY_ACTIONS + %w[rollback]).freeze
   STATUSES = %w[queued running succeeded failed canceled].freeze
 
   belongs_to :project

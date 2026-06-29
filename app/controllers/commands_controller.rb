@@ -1,8 +1,16 @@
 class CommandsController < ApplicationController
   def show
-    @command_run = CommandRun.find(params[:id])
-    @project = @command_run.project
+    @project = Project.find(params[:project_id])
+    @command_run = @project.command_runs.find(params[:id])
+    @projects = Project.order(:name)
+    @selected_path = params[:selected_path].presence || @project.path
     @log_output = Kamal::CommandLogReader.new(@command_run).full
+  end
+
+  def redirect_to_project
+    command_run = CommandRun.find(params[:id])
+
+    redirect_to project_command_path(command_run.project, command_run)
   end
 
   def create

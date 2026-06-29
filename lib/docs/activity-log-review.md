@@ -3,6 +3,8 @@
 Status: Executed  
 Goal: Let users inspect a complete log for one activity while keeping the activity feed lightweight and collapsed by default.
 
+Follow-up: Command log review pages are project-scoped and subscribe to the same command stream so logs and status keep updating on both the project activity feed and the command detail page. Legacy `/commands/:id` URLs redirect to the nested project command URL.
+
 ## Clarifying Questions And Assumptions
 
 1. Who uses this first? Assumption: solo Kamal operator.
@@ -35,6 +37,7 @@ Goal: Let users inspect a complete log for one activity while keeping the activi
 - `app/services/kamal/command_log_reader.rb`: read preview/full log content.
 - `app/views/commands/_activity_item.html.erb`: collapsed preview and CTA.
 - `app/views/commands/show.html.erb`: full single-activity log page.
+- `app/views/commands/_status.html.erb`: shared live status row for feed/detail.
 - `app/assets/stylesheets/application.css`: collapsed preview styles.
 - `test/services/kamal/command_log_reader_test.rb`: log reader coverage.
 - `test/controllers/commands_controller_test.rb`: full log request coverage.
@@ -66,3 +69,5 @@ Goal: Let users inspect a complete log for one activity while keeping the activi
 - Completed focused tests.
 - Completed full test suite.
 - Rename this doc without `todo-` when executed.
+- Added nested command route and command detail stream target.
+- Added command status broadcast coverage.

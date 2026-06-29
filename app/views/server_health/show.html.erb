@@ -1,0 +1,51 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
+
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <section class="content">
+    <% if notice.present? %>
+      <p class="flash notice"><%= notice %></p>
+    <% end %>
+
+    <header class="page-header">
+      <div>
+        <h2>Server Health</h2>
+        <p><%= @project.name %></p>
+      </div>
+      <%= link_to project_path(@project), class: "button button-small back-to-project-link" do %>
+        <span class="button-label">Back to project</span>
+      <% end %>
+    </header>
+
+    <section class="panel">
+      <%= button_to "Refresh health", refresh_project_server_health_path(@project), method: :post, class: "button button-small" %>
+
+      <% if @samples.any? %>
+        <div class="health-grid">
+          <% @samples.group_by(&:server).each do |server, samples| %>
+            <% sample = samples.last %>
+            <article class="health-card health-card-<%= sample.tone %>">
+              <h3><%= server %></h3>
+              <dl>
+                <div><dt>CPU</dt><dd><%= number_to_percentage(sample.cpu_percent, precision: 1) %></dd></div>
+                <div><dt>Memory</dt><dd><%= number_to_percentage(sample.memory_percent, precision: 1) %></dd></div>
+                <div><dt>Disk</dt><dd><%= number_to_percentage(sample.disk_percent, precision: 1) %></dd></div>
+                <div><dt>Load</dt><dd><%= sample.load_average %></dd></div>
+                <div><dt>Uptime</dt><dd><%= sample.uptime %></dd></div>
+              </dl>
+              <%= link_to "View logs", project_logs_path(@project, logs: { source: server }), class: "button secondary button-small" %>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p>No health samples yet.</p>
+      <% end %>
+    </section>
+  </section>
+</main>

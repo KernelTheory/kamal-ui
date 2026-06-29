@@ -17,6 +17,23 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select ".app-header a[href='https://kamal-deploy.org/']", text: "Kamal docs"
   end
 
+  test "does not render duplicate sidebar brand" do
+    get root_path, headers: basic_auth_headers
+
+    assert_response :success
+    assert_select ".sidebar h1", count: 0
+  end
+
+  test "renders compact design shell landmarks" do
+    get root_path, headers: basic_auth_headers
+
+    assert_response :success
+    assert_select "header.app-header"
+    assert_select "main.app-shell"
+    assert_select "aside.sidebar"
+    assert_select ".content"
+  end
+
   private
 
   def basic_auth_headers

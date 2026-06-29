@@ -1,6 +1,6 @@
 # Phase 2 Observability Plan
 
-Status: Draft, pending approval  
+Status: Executed  
 Source: `plan.md` Phase 2, sections 5.4, 5.8, 5.9, 6.3-6.5  
 Goal: Make the dashboard useful during normal operations and incidents: live logs, server health, and rollback.
 
@@ -89,3 +89,12 @@ Goal: Make the dashboard useful during normal operations and incidents: live log
 - User can view per-server CPU, memory, disk, load, and uptime.
 - User can choose a rollback candidate, confirm, run rollback, and see streamed output.
 - Tests cover parsers, stream cleanup, rollback command generation, and redaction.
+
+## Implementation Notes
+
+- Logs are project-scoped and use `Kamal::LogStreamer` for parsing, level detection, local filtering, and redaction.
+- Log downloads redact authorization headers and common secret assignment patterns before sending text output.
+- Server health samples use `Kamal::ServerHealthSampler` and store rolling history through `Rails.cache`.
+- Health refresh is user-triggered via `SampleServerHealthJob`; no custom polling table or scheduler was added.
+- Rollback candidates are loaded through Kamal output and optionally enriched with Git metadata.
+- Rollback execution creates a normal `CommandRun` with action `rollback`, so existing output streaming and cancellation behavior remain the operational path.

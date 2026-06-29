@@ -1,0 +1,69 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
+
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <section class="content">
+    <% if notice.present? %>
+      <p class="flash notice"><%= notice %></p>
+    <% end %>
+    <% if alert.present? %>
+      <p class="flash alert"><%= alert %></p>
+    <% end %>
+
+    <%= turbo_stream_from [ @project, :logs ] %>
+
+    <header class="page-header">
+      <div>
+        <h2>Logs</h2>
+        <p><%= @project.name %></p>
+      </div>
+      <%= link_to project_path(@project), class: "button button-small back-to-project-link" do %>
+        <span class="button-label">Back to project</span>
+      <% end %>
+    </header>
+
+    <section class="panel">
+      <%= form_with url: project_logs_path(@project), method: :get, scope: :logs, class: "observability-form" do |form| %>
+        <%= form.label :source do %>
+          Source
+          <%= form.text_field :source, value: @log_filters[:source], placeholder: "all" %>
+        <% end %>
+        <%= form.label :level do %>
+          Level
+          <%= form.select :level, options_for_select(%w[all debug info warn error fatal], @log_filters[:level]) %>
+        <% end %>
+        <%= form.label :query do %>
+          Search
+          <%= form.search_field :query, value: @log_filters[:query] %>
+        <% end %>
+        <%= form.label :lines do %>
+          Lines
+          <%= form.number_field :lines, value: @log_filters[:lines], min: 1, max: 2000 %>
+        <% end %>
+        <%= form.submit "Load logs", class: "button-small" %>
+      <% end %>
+
+      <div class="panel-actions observability-actions">
+        <%= button_to "Start stream", stream_project_logs_path(@project), method: :post, params: { logs: @log_filters }, class: "button secondary button-small" %>
+        <label class="inline-toggle">
+          <input type="checkbox" data-log-autoscroll checked>
+          Auto-scroll
+        </label>
+      </div>
+
+      <% buffer = @entries.map(&:formatted).join("\n") %>
+      <pre id="project_logs_<%= @project.id %>" class="log-output log-output-full observability-log"><%= buffer %></pre>
+
+      <%= form_with url: download_project_logs_path(@project), scope: :logs, class: "download-form" do |form| %>
+        <%= form.hidden_field :buffer, value: buffer %>
+        <%= form.submit "Download redacted buffer", class: "button secondary button-small" %>
+      <% end %>
+    </section>
+  </section>
+</main>

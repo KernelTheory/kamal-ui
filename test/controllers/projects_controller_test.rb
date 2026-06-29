@@ -40,7 +40,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows collapsed activity previews and load more CTA" do
+  test "shows compact activity rows and load more CTA" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     7.times do |index|
       run = project.command_runs.create!(
@@ -57,11 +57,64 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".activity-item", count: 5
-    assert_select ".log-output-preview", text: /line two 0.*line three 0/m
-    assert_select ".log-output-preview", text: /line one 0/, count: 0
+    assert_select ".log-output-preview", count: 0
+    assert_select ".activity-command-row", count: 5
+    assert_select ".activity-command", text: "bundle exec kamal deploy"
+    assert_select "a.activity-log-link.button-small[href=?]", project_command_path(project, project.command_runs.newest_first.first) do
+      assert_select ".button-label", text: "Review full log"
+    end
     assert_select "a", text: "Load older activities"
   ensure
     Dir.glob(Rails.root.join("tmp", "projects-controller-test-*.log")).each { |path| FileUtils.rm_f(path) }
+  end
+
+  test "shows labeled activity metadata with timestamp" do
+    project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
+    run = project.command_runs.create!(
+      action_name: "deploy",
+      status: "succeeded",
+      command: [ "bundle", "exec", "kamal", "deploy" ],
+      browser_ip: "127.0.0.1",
+      created_at: Time.zone.local(2026, 6, 28, 15, 21),
+      started_at: Time.zone.local(2026, 6, 28, 15, 21),
+      completed_at: Time.zone.local(2026, 6, 28, 15, 21, 37)
+    )
+
+    get project_path(project), headers: basic_auth_headers
+
+    assert_response :success
+    assert_select "#command_run_#{run.id} .activity-summary", text: /Deploy\s+Succeeded\s+Jun 28, 3:21 PM\s+Duration\s+37s\s+Port\s+127\.0\.0\.1/
+    assert_select "#command_run_#{run.id} .activity-meta-item", text: /Port\s+127\.0\.0\.1/
+    assert_select "#command_run_#{run.id} .activity-meta-item", text: /Duration\s+37s/
+    assert_select "#command_run_#{run.id} time", text: "Jun 28, 3:21 PM"
+    assert_select "#command_run_#{run.id} a.activity-log-link[href=?]", project_command_path(project, run)
+  end
+
+  test "disables action CTAs while command is active" do
+    project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
+    project.command_runs.create!(action_name: "deploy", status: "running", command: [ "bundle", "exec", "kamal", "deploy" ])
+
+    get project_path(project), headers: basic_auth_headers
+
+    assert_response :success
+    assert_select ".container-status-button[aria-disabled=true]"
+    assert_select "a.container-status-button[href]", count: 0
+    assert_select ".command-form input[type=submit][disabled]", count: CommandRun::PRIMARY_ACTIONS.size
+  end
+
+  test "renders deploy dashboard with design component classes and working command forms" do
+    project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
+
+    get project_path(project), headers: basic_auth_headers
+
+    assert_response :success
+    assert_select ".page-header"
+    assert_select ".deploy-actions .command-form", count: CommandRun::PRIMARY_ACTIONS.size
+    assert_select ".command-form input[name='command[action_name]']", count: CommandRun::PRIMARY_ACTIONS.size
+    assert_select ".observability-panel a[href=?]", project_logs_path(project), text: "Logs"
+    assert_select ".containers-panel table th", text: "Location", count: 1
+    assert_select ".containers-panel .table-scroll > table.containers-table", count: 1
+    assert_select ".activity-list"
   end
 
   private

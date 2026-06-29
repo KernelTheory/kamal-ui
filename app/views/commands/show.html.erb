@@ -1,27 +1,30 @@
-<section class="content">
-  <header class="page-header">
-    <div>
-      <h2><%= @command_run.action_name.titleize %> Log</h2>
-      <p><%= @project.name %> - <%= @command_run.status_label %></p>
-    </div>
-    <%= link_to "Back to project", project_path(@project), class: "button button-small" %>
-  </header>
+<main class="app-shell">
+  <aside class="sidebar">
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
 
-  <section class="panel">
-    <div class="activity-summary">
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <section class="content">
+    <%= turbo_stream_from @command_run %>
+
+    <header class="page-header">
       <div>
-        <strong><%= @command_run.action_name.titleize %></strong>
-        <span class="status-pill status-<%= @command_run.status_tone %>"><%= @command_run.status_label %></span>
+        <h2><%= @command_run.action_name.titleize %> Log</h2>
+        <p><%= @project.name %></p>
       </div>
-      <small><%= @command_run.browser_ip %> <%= @command_run.elapsed_seconds ? "#{@command_run.elapsed_seconds}s" : "" %></small>
-    </div>
+      <%= link_to project_path(@project), class: "button button-small back-to-project-link" do %>
+        <span class="button-label">Back to project</span>
+      <% end %>
+    </header>
 
-    <code><%= @command_run.generated_command %></code>
-
-    <% if @log_output.present? %>
-      <pre class="log-output log-output-full"><%= @log_output %></pre>
-    <% else %>
-      <p>No log output has been recorded for this activity yet.</p>
-    <% end %>
+    <section class="panel">
+      <%= render "commands/status", run: @command_run %>
+      <code><%= @command_run.generated_command %></code>
+      <pre id="command_output_<%= @command_run.id %>" class="log-output log-output-full"><%= @log_output %></pre>
+    </section>
   </section>
-</section>
+</main>

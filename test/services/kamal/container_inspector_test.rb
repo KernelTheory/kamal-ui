@@ -19,4 +19,16 @@ class Kamal::ContainerInspectorTest < ActiveSupport::TestCase
     assert_equal "app_c8-web", containers.first.name
     assert_equal "Remote", containers.first.location_label
   end
+
+  test "treats remote loopback port bindings as remote containers" do
+    output = <<~TEXT
+      CONTAINER ID   IMAGE         COMMAND                  CREATED       STATUS              PORTS                     NAMES
+      e28451fb293b   postgres:15   "docker-entrypoint.s..."  2 months ago  Up 8 hours (healthy)  127.0.0.1:5432->5432/tcp  app_c8-db
+    TEXT
+
+    container = Kamal::ContainerInspector.new(Project.new).parse(output).first
+
+    assert_equal "postgres:15", container.image
+    assert_equal "Remote", container.location_label
+  end
 end

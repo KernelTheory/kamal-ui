@@ -41,10 +41,26 @@ module Kamal
     end
 
     def self.broadcast_activity(command_run)
+      broadcast_project_activity(command_run)
+      broadcast_command_status(command_run)
+    end
+
+    def self.broadcast_project_activity(command_run)
       Turbo::StreamsChannel.broadcast_replace_to(
         command_run.project,
         target: "command_run_#{command_run.id}",
         partial: "commands/activity_item",
+        locals: { run: command_run.reload }
+      )
+    rescue StandardError
+      nil
+    end
+
+    def self.broadcast_command_status(command_run)
+      Turbo::StreamsChannel.broadcast_replace_to(
+        command_run,
+        target: "command_run_status_#{command_run.id}",
+        partial: "commands/status",
         locals: { run: command_run.reload }
       )
     rescue StandardError

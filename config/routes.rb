@@ -14,9 +14,18 @@ Rails.application.routes.draw do
   resource :directory_picker, only: [ :create ]
 
   resources :projects, only: [ :create, :show ] do
-    resources :commands, only: [ :create, :show ], shallow: true do
-      post :cancel, on: :member
-    end
+    resources :commands, only: [ :create, :show ]
     resources :containers, only: [ :index ]
+    resource :logs, only: [ :show ], controller: :logs do
+      post :stream
+      post :download
+    end
+    resource :server_health, only: [ :show ], controller: :server_health do
+      post :refresh
+    end
+    resources :rollbacks, only: [ :index, :create ]
   end
+
+  get "commands/:id" => "commands#redirect_to_project", as: :command
+  post "commands/:id/cancel" => "commands#cancel", as: :cancel_command
 end

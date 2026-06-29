@@ -25,7 +25,7 @@ module Kamal
         next unless docker_container_row?(parts)
 
         Container.new(
-          location: local_container?(parts) ? "local" : "remote",
+          location: "remote",
           container_id: parts[0],
           image: parts[1],
           command: parts[2],
@@ -41,10 +41,6 @@ module Kamal
 
     def docker_container_row?(parts)
       parts.length >= 5 && parts.first.match?(/\A[0-9a-f]{6,}\z/i)
-    end
-
-    def local_container?(parts)
-      [ parts[5], parts[6] ].compact.any? { |value| value.include?("127.0.0.1") || value.include?("localhost") }
     end
   end
 end

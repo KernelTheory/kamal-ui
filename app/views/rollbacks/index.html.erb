@@ -1,0 +1,58 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <%= render "projects/form", selected_path: @selected_path, active_project: @project %>
+
+    <section>
+      <h2>Projects</h2>
+      <%= render "projects/list", projects: @projects, active_project: @project %>
+    </section>
+  </aside>
+
+  <section class="content">
+    <% if alert.present? %>
+      <p class="flash alert"><%= alert %></p>
+    <% end %>
+
+    <header class="page-header">
+      <div>
+        <h2>Rollback</h2>
+        <p><%= @project.name %></p>
+      </div>
+      <%= link_to project_path(@project), class: "button button-small back-to-project-link" do %>
+        <span class="button-label">Back to project</span>
+      <% end %>
+    </header>
+
+    <section class="panel">
+      <% if @candidates.any? %>
+        <div class="rollback-list">
+          <% @candidates.each do |candidate| %>
+            <article class="rollback-item">
+              <div>
+                <h3><%= candidate.version %></h3>
+                <p><%= candidate.image %></p>
+                <% if candidate.metadata&.subject.present? %>
+                  <p><%= candidate.metadata.subject %> <span class="sub-text"><%= candidate.metadata.author %></span></p>
+                <% end %>
+              </div>
+              <% unless candidate.current %>
+                <%= form_with url: project_rollbacks_path(@project), scope: :rollback, class: "rollback-form" do |form| %>
+                  <%= form.hidden_field :version, value: candidate.version %>
+                  <%= form.label :confirmation do %>
+                    Confirm project name
+                    <%= form.text_field :confirmation, autocomplete: "off" %>
+                  <% end %>
+                  <%= form.submit "Rollback", class: "button-small", onclick: "return confirm('Rollback #{@project.name} to #{candidate.version}?')" %>
+                <% end %>
+              <% else %>
+                <span class="status-pill status-succeeded">Current</span>
+              <% end %>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p>No rollback candidates found.</p>
+      <% end %>
+    </section>
+  </section>
+</main>

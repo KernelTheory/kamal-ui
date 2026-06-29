@@ -1,12 +1,11 @@
 require "test_helper"
 
 class DashboardControllerTest < ActionDispatch::IntegrationTest
-  test "renders hygiene security checks from markdown document" do
+  test "does not render hygiene security checks" do
     get root_path, headers: basic_auth_headers
 
     assert_response :success
-    assert_select ".hygiene-security-checks h2", text: "Hygiene security checks"
-    assert_select ".hygiene-security-checks li", text: /Patch the OS/
+    assert_select ".hygiene-security-checks", count: 0
   end
 
   private

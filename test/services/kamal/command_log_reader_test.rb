@@ -22,7 +22,7 @@ class Kamal::CommandLogReaderTest < ActiveSupport::TestCase
   def command_run_with_log(content)
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     run = project.command_runs.create!(action_name: "deploy", command: [ "bundle", "exec", "kamal", "deploy" ])
-    path = Rails.root.join("tmp", "command-log-reader-test-#{run.id}.log")
+    path = Rails.root.join("tmp", "command-log-reader-test-#{Process.pid}-#{run.id}.log")
     File.write(path, content)
     run.update!(output_log_path: path.to_s)
     run

@@ -1,0 +1,22 @@
+<div id="command_run_status_<%= run.id %>" class="activity-summary">
+  <% duration = activity_duration(run) %>
+  <div class="activity-title-group">
+    <strong><%= run.action_name.titleize %></strong>
+    <span class="status-pill status-<%= run.status_tone %>"><%= run.status_label %></span>
+  </div>
+  <div class="activity-meta">
+    <%= time_tag run.created_at, activity_timestamp(run), class: "activity-timestamp" %>
+    <% if duration.present? %>
+      <span class="activity-meta-item">
+        <span class="activity-meta-label">Duration</span>
+        <span><%= duration %></span>
+      </span>
+    <% end %>
+    <% if run.browser_ip.present? %>
+      <span class="activity-meta-item">
+        <span class="activity-meta-label">Port</span>
+        <span><%= run.browser_ip %></span>
+      </span>
+    <% end %>
+  </div>
+</div>

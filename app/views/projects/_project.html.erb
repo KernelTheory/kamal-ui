@@ -6,25 +6,39 @@
     <p class="flash alert"><%= alert %></p>
   <% end %>
 
+  <% actions_locked = project.deploy_locked? %>
+  <% container_status_content = capture do %>
+    <span class="button-label">Container status</span>
+    <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M197.67,186.37a8,8,0,0,1,0,11.29C196.58,198.73,170.82,224,128,224c-37.39,0-69.24-23.86-79.26-59.38a8,8,0,0,1,15.4-4.24C72.15,188.78,97.82,208,128,208c36.13,0,58.14-21.46,58.36-21.68A8,8,0,0,1,197.67,186.37ZM216,104a8,8,0,0,0-8,8v28.69l-13.65-13.65a8,8,0,0,0-11.31,11.31l27.31,27.31a8,8,0,0,0,11.31,0L249,138.35A8,8,0,0,0,237.66,127L224,140.69V112A8,8,0,0,0,216,104ZM58.33,69.63a8,8,0,0,1,0-11.29C59.42,57.27,85.18,32,128,32c37.39,0,69.24,23.86,79.26,59.38a8,8,0,0,1-15.4,4.24C183.85,67.22,158.18,48,128,48,91.87,48,69.86,69.46,69.64,69.68A8,8,0,0,1,58.33,69.63ZM40,152a8,8,0,0,0,8-8V115.31L61.65,129A8,8,0,0,0,73,117.66L45.66,90.35a8,8,0,0,0-11.31,0L7,117.65A8,8,0,0,0,18.34,129L32,115.31V144A8,8,0,0,0,40,152Z"></path></svg>
+    <span class="button-loading" aria-hidden="true">
+      <span class="loading-spinner"></span>
+      <span>Checking status</span>
+    </span>
+  <% end %>
+
   <header class="page-header">
     <div>
       <h2><%= project.name %></h2>
       <p><%= project.path %></p>
     </div>
-    <%= link_to "Health check remote containers", project_containers_path(project), class: "button button-small" %>
   </header>
 
   <div class="layout-grid">
     <section class="panel">
       <h3>Deploy Controls</h3>
       <div class="deploy-actions">
-        <% CommandRun::ACTIONS.each do |action_name| %>
+        <% CommandRun::PRIMARY_ACTIONS.each do |action_name| %>
           <% command = Kamal::CommandBuilder.new(project).build(action_name).join(" ") %>
           <%= form_with url: project_commands_path(project), scope: :command, class: "command-form" do |form| %>
             <%= form.hidden_field :action_name, value: action_name %>
             <strong><%= action_name.titleize %></strong>
             <code><%= command %></code>
-            <%= form.submit action_name.titleize, class: "button-small", onclick: "return confirm('Run #{j(command)}?')" %>
+            <%= form.submit action_name.titleize,
+              class: "button-small",
+              disabled: actions_locked,
+              title: ("A command is already running for this project" if actions_locked),
+              data: { action_lock_target: true },
+              onclick: "return confirm('Run #{j(command)}?')" %>
           <% end %>
         <% end %>
       </div>
@@ -44,40 +58,81 @@
     </aside>
   </div>
 
-  <section class="panel">
-    <h3>Containers</h3>
-    <% if containers.any? %>
-      <table>
+  <section class="panel observability-panel">
+    <div class="panel-header">
+      <h3>Observability</h3>
+      <div class="panel-actions">
+        <%= link_to "Logs", project_logs_path(project), class: "button secondary button-small" %>
+        <%= link_to "Server health", project_server_health_path(project), class: "button secondary button-small" %>
+        <%= link_to "Rollback", project_rollbacks_path(project), class: "button secondary button-small" %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel containers-panel">
+    <div class="panel-header">
+      <h3>Containers</h3>
+      <% if actions_locked %>
+        <span class="button button-small container-status-button is-disabled" aria-disabled="true" title="A command is already running for this project">
+          <%= container_status_content %>
+        </span>
+      <% else %>
+        <%= link_to project_containers_path(project), class: "button button-small container-status-button", data: { container_status_link: true, action_lock_trigger: true, action_lock_target: true } do %>
+          <%= container_status_content %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="table-scroll">
+      <table class="containers-table">
+        <colgroup>
+          <col class="containers-table-location">
+          <col class="containers-table-id">
+          <col class="containers-table-image">
+          <col class="containers-table-command">
+          <col class="containers-table-created">
+          <col class="containers-table-status">
+          <col class="containers-table-ports">
+          <col class="containers-table-names">
+        </colgroup>
         <thead>
           <tr>
-            <th>Location</th>
-            <th>Container ID</th>
-            <th>Image</th>
-            <th>Command</th>
-            <th>Created</th>
-            <th>Status</th>
-            <th>Ports</th>
-            <th>Names</th>
+            <th scope="col">Location</th>
+            <th scope="col">Container ID</th>
+            <th scope="col">Image</th>
+            <th scope="col">Command</th>
+            <th scope="col">Created</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ports</th>
+            <th scope="col">Names</th>
           </tr>
         </thead>
         <tbody>
-          <% containers.each do |container| %>
+          <% if containers.any? %>
+            <% containers.each do |container| %>
+              <tr>
+                <td><span class="source-badge source-<%= container.location %>"><%= container.location_label %></span></td>
+                <td><%= container.container_id %></td>
+                <td><%= container.image %></td>
+                <td><%= container.command %></td>
+                <td><%= container.created %></td>
+                <td><%= container.status %></td>
+                <td><%= container.ports %></td>
+                <td><%= container.name %></td>
+              </tr>
+            <% end %>
+          <% else %>
             <tr>
-              <td><span class="source-badge source-<%= container.location %>"><%= container.location_label %></span></td>
-              <td><%= container.container_id %></td>
-              <td><%= container.image %></td>
-              <td><%= container.command %></td>
-              <td><%= container.created %></td>
-              <td><%= container.status %></td>
-              <td><%= container.ports %></td>
-              <td><%= container.name %></td>
+              <td colspan="8" class="table-empty-cell">
+                <div class="empty-state">
+                  <h3>No container data loaded</h3>
+                  <p>Run a remote container health check after deploy or whenever you need a fresh snapshot.</p>
+                </div>
+              </td>
             </tr>
           <% end %>
         </tbody>
       </table>
-    <% else %>
-      <p>No container data loaded. Run a remote container health check after deploy or whenever you need a fresh snapshot.</p>
-    <% end %>
+    </div>
   </section>
 
   <section class="panel">
