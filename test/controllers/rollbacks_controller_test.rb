@@ -4,7 +4,7 @@ class RollbacksControllerTest < ActionDispatch::IntegrationTest
   test "shows rollback candidates" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
-    get project_rollbacks_path(project), headers: basic_auth_headers
+    get project_rollbacks_path(project)
 
     assert_response :success
     assert_select "h2", text: "Rollback"
@@ -15,8 +15,7 @@ class RollbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_enqueued_with(job: RunKamalCommandJob) do
       post project_rollbacks_path(project),
-        params: { rollback: { version: "a1b2c3d", confirmation: "Demo" } },
-        headers: basic_auth_headers
+        params: { rollback: { version: "a1b2c3d", confirmation: "Demo" } }
     end
 
     run = project.command_runs.last
@@ -29,14 +28,8 @@ class RollbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { project.command_runs.count } do
       post project_rollbacks_path(project),
-        params: { rollback: { version: "a1b2c3d", confirmation: "wrong" } },
-        headers: basic_auth_headers
+        params: { rollback: { version: "a1b2c3d", confirmation: "wrong" } }
     end
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end

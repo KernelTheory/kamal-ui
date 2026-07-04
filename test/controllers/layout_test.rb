@@ -2,7 +2,7 @@ require "test_helper"
 
 class LayoutTest < ActionDispatch::IntegrationTest
   test "renders global theme toggle" do
-    get root_path, headers: basic_auth_headers
+    get root_path
 
     assert_response :success
     assert_select ".app-theme-toggle"
@@ -11,21 +11,21 @@ class LayoutTest < ActionDispatch::IntegrationTest
   end
 
   test "renders global kamal docs link" do
-    get root_path, headers: basic_auth_headers
+    get root_path
 
     assert_response :success
     assert_select ".app-header a[href='https://kamal-deploy.org/']", text: "Kamal docs"
   end
 
   test "does not render duplicate sidebar brand" do
-    get root_path, headers: basic_auth_headers
+    get root_path
 
     assert_response :success
     assert_select ".sidebar h1", count: 0
   end
 
   test "renders compact design shell landmarks" do
-    get root_path, headers: basic_auth_headers
+    get root_path
 
     assert_response :success
     assert_select "header.app-header"
@@ -34,9 +34,4 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select ".content"
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end

@@ -6,8 +6,7 @@ class CommandsControllerTest < ActionDispatch::IntegrationTest
 
     assert_enqueued_with(job: RunKamalCommandJob) do
       post project_commands_path(project),
-        params: { command: { action_name: "deploy" } },
-        headers: basic_auth_headers
+        params: { command: { action_name: "deploy" } }
     end
 
     run = project.command_runs.last
@@ -22,8 +21,7 @@ class CommandsControllerTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { project.command_runs.count } do
       post project_commands_path(project),
-        params: { command: { action_name: "redeploy" } },
-        headers: basic_auth_headers
+        params: { command: { action_name: "redeploy" } }
     end
   end
 
@@ -34,7 +32,7 @@ class CommandsControllerTest < ActionDispatch::IntegrationTest
     File.write(path, "first\nmiddle\nlast\n")
     run.update!(output_log_path: path.to_s)
 
-    get project_command_path(project, run), headers: basic_auth_headers
+    get project_command_path(project, run)
 
     assert_response :success
     assert_select ".log-output-full", text: "first\nmiddle\nlast\n"
@@ -49,7 +47,7 @@ class CommandsControllerTest < ActionDispatch::IntegrationTest
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     run = project.command_runs.create!(action_name: "deploy", status: "running", command: [ "bundle", "exec", "kamal", "deploy" ])
 
-    get project_command_path(project, run), headers: basic_auth_headers
+    get project_command_path(project, run)
 
     assert_response :success
     assert_select "main.app-shell"
@@ -63,14 +61,9 @@ class CommandsControllerTest < ActionDispatch::IntegrationTest
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     run = project.command_runs.create!(action_name: "deploy", command: [ "bundle", "exec", "kamal", "deploy" ])
 
-    get command_path(run), headers: basic_auth_headers
+    get command_path(run)
 
     assert_redirected_to project_command_path(project, run)
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end

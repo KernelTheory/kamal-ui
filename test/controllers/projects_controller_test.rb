@@ -8,8 +8,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       File.write(File.join(dir, "config", "deploy.yml"), "service: demo\n")
 
       post projects_path,
-        params: { project: { path: dir, log_max_size_mb: 2 } },
-        headers: basic_auth_headers
+        params: { project: { path: dir, log_max_size_mb: 2 } }
 
       project = Project.find_by!(path: dir)
       assert_redirected_to project_path(project)
@@ -19,7 +18,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows native directory picker" do
-    get root_path, params: { selected_path: Rails.root.to_s }, headers: basic_auth_headers
+    get root_path, params: { selected_path: Rails.root.to_s }
 
     assert_response :success
     assert_select ".native-picker"
@@ -34,8 +33,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
       assert_no_difference -> { Project.column_names.include?("admin") ? Project.where(admin: true).count : 0 } do
         post projects_path,
-          params: { project: { path: dir, admin: true, role: "owner" } },
-          headers: basic_auth_headers
+          params: { project: { path: dir, admin: true, role: "owner" } }
       end
     end
   end
@@ -53,7 +51,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       run.update!(output_log_path: path.to_s)
     end
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select ".activity-item", count: 5
@@ -80,7 +78,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       completed_at: Time.zone.local(2026, 6, 28, 15, 21, 37)
     )
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select "#command_run_#{run.id} .activity-summary", text: /Deploy\s+Succeeded\s+Jun 28, 3:21 PM\s+Duration\s+37s\s+Port\s+127\.0\.0\.1/
@@ -94,7 +92,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     project.command_runs.create!(action_name: "deploy", status: "running", command: [ "bundle", "exec", "kamal", "deploy" ])
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select ".container-status-button[aria-disabled=true]"
@@ -105,7 +103,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   test "renders deploy dashboard with design component classes and working command forms" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select ".page-header"
@@ -117,9 +115,4 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".activity-list"
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end

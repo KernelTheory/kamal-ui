@@ -4,7 +4,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
   test "shows project logs screen" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
-    get project_logs_path(project), headers: basic_auth_headers
+    get project_logs_path(project)
 
     assert_response :success
     assert_select "h2", text: "Logs"
@@ -19,8 +19,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
     post download_project_logs_path(project),
-      params: { logs: { buffer: "password=secret\nok\n" } },
-      headers: basic_auth_headers
+      params: { logs: { buffer: "password=secret\nok\n" } }
 
     assert_response :success
     assert_equal "text/plain", response.media_type
@@ -28,9 +27,4 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "secret"
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end

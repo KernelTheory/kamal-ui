@@ -4,7 +4,7 @@ class ContainersControllerTest < ActionDispatch::IntegrationTest
   test "manual refresh renders project dashboard" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
-    get project_containers_path(project), headers: basic_auth_headers
+    get project_containers_path(project)
 
     assert_response :success
     assert_select "h3", "Containers"
@@ -13,7 +13,7 @@ class ContainersControllerTest < ActionDispatch::IntegrationTest
   test "project dashboard renders container status CTA with refresh icon and loading state" do
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select ".containers-panel .panel-header h3", text: "Containers"
@@ -28,16 +28,11 @@ class ContainersControllerTest < ActionDispatch::IntegrationTest
     project = Project.create!(name: "Demo", path: Rails.root.to_s, config_path: Rails.root.join("config/deploy.yml").to_s)
     project.command_runs.create!(action_name: "deploy", status: "queued", command: [ "bundle", "exec", "kamal", "deploy" ])
 
-    get project_path(project), headers: basic_auth_headers
+    get project_path(project)
 
     assert_response :success
     assert_select ".container-status-button[aria-disabled=true]", text: /Container status/
     assert_select "a.container-status-button[href=?]", project_containers_path(project), count: 0
   end
 
-  private
-
-  def basic_auth_headers
-    { "HTTP_AUTHORIZATION" => ActionController::HttpAuthentication::Basic.encode_credentials("kamal", "kamal-ui") }
-  end
 end
